@@ -1,0 +1,10 @@
+.gradle/
+build/
+run/
+out/
+.idea/
+*.iml
+
+# Local notes, not part of the mod
+Global-Rules.md
+CLAUDE.md
