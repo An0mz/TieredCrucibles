@@ -1,8 +1,9 @@
 # Tiered Crucibles (NeoForge 1.21.1)
 
 Crucibles that melt blocks into lava (or any fluid) using heat from the block **below** them.
-There are six tiers (Fired Clay → Copper → Iron → Gold → Diamond → Netherite). Recipes, heat sources and tier stats can all be changed with
-datapacks, KubeJS or the config file. Power use is optional.
+There are six tiers (Fired Clay → Copper → Iron → Gold → Diamond → Netherite), plus Allthemodium when that mod is installed.
+Modpacks can add their own tiers, turn tiers off, and change recipes, heat sources and tier stats with datapacks, KubeJS
+or config files. Power use is optional.
 
 ## How it plays
 
@@ -31,122 +32,14 @@ and takes damage, like a lava cauldron.
 | Netherite | 32,000 mB | ×6 | Smithing: netherite template + diamond crucible + netherite ingot |
 | Allthemodium | 64,000 mB | ×10, **250 FE/t** | Netherite crucible + 7 allthemodium ingots. Only exists when Allthemodium is installed |
 
-### Default heat
+## Customizing
 
-torch / wall torch / soul torch / lanterns **1**, campfire / soul campfire (only while lit) / magma block **2**,
-fire / soul fire / lava **3**. Any heat source item shows "Crucible heat: N" in its tooltip (can be turned off in `config/tieredcrucibles-client.toml`).
+Everything can be changed without code. See the [wiki](docs/README.md):
 
-### Default melting recipes
-
-| Input | Lava | Minimum tier |
-|---|---|---|
-| Cobblestone, stone, andesite, diorite, granite, deepslate, tuff | 250 mB | Fired |
-| Magma block | 1000 mB | Fired |
-| Blackstone | 500 mB | Iron |
-| Netherrack | 1000 mB | Iron |
-| Obsidian | 1000 mB | Diamond |
-
-## Config (`serverconfig/tieredcrucibles-server.toml`)
-
-Ship pack defaults through `defaultconfigs/tieredcrucibles-server.toml`.
-
-```toml
-[general]
-base_melt_rate = 1.0        # mB per tick per point of heat
-sneak_inserts_stack = true
-hot_fluid_burns = true      # burn entities standing in lava (or any fluid at least burn_temperature hot)
-burn_temperature = 1000     # Kelvin; lava is 1300, water 300
-accept_dropped_items = true # pull meltable dropped items in
-
-[heat]
-overrides = ["minecraft:lava=10", "#minecraft:campfires=4", "mekanism:heat_generator=6", "minecraft:torch=0"]
-multiplier = 1.0           # every heat value is multiplied by this
-
-[fired]                     # same keys under [copper] [iron] [gold] [diamond] [netherite] [allthemodium]
-capacity = 4000            # fluid + unmelted solids
-speed = 1.0
-min_heat = 0                # crucible won't melt below this heat
-energy_per_tick = 0         # > 0 means it needs FE to melt
-energy_capacity = 100000
-energy_heat = 0             # heat given by power; > 0 = works with no heat source (energy only)
-```
-
-**Heat in the config:** `[heat] overrides` beat the data map below. Use `"block=heat"` or `"#tag=heat"`, and `0` turns a source off. So `"minecraft:lava=10"` makes lava 10 instead of 3. The file reloads while the game is running.
-
-**Power:** set `energy_per_tick` above 0 for a tier. That crucible then accepts FE from any side, uses that much
-each tick while melting, and stops when the buffer is empty. Heat is still needed too.
-
-**Energy-only crucible:** also set `energy_heat` above 0. While the crucible has enough FE, power counts as that
-much heat, so it works with nothing underneath. A heat source below still adds on top. Example for the
-Allthemodium tier: `energy_per_tick = 250`, `energy_heat = 10` melts at 100 mB/t with no heat source.
-
-## Melting recipes: `tieredcrucibles:melting`
-
-```json
-{
-  "type": "tieredcrucibles:melting",
-  "ingredient": { "tag": "c:cobblestones/normal" },
-  "result": { "id": "minecraft:lava", "amount": 250 },
-  "min_tier": "fired",
-  "min_heat": 0
-}
-```
-
-`min_tier` (`fired` | `copper` | `iron` | `gold` | `diamond` | `netherite`) and `min_heat` are optional. Any fluid works as the result.
-
-### KubeJS (`kubejs/server_scripts/crucibles.js`)
-
-```js
-ServerEvents.recipes(event => {
-  // remove a default
-  event.remove({ id: 'tieredcrucibles:melting/cobblestone' })
-  // or all of them
-  // event.remove({ type: 'tieredcrucibles:melting' })
-
-  const melt = (id, ingredient, fluid, amount, tier, minHeat) =>
-    event.custom({
-      type: 'tieredcrucibles:melting',
-      ingredient: ingredient,
-      result: { id: fluid, amount: amount },
-      min_tier: tier ?? 'fired',
-      min_heat: minHeat ?? 0
-    }).id(id)
-
-  melt('kubejs:crucible/cobble', { tag: 'c:cobblestones' }, 'minecraft:lava', 100, 'fired')
-  melt('kubejs:crucible/netherrack', { item: 'minecraft:netherrack' }, 'minecraft:lava', 500, 'iron', 3)
-  melt('kubejs:crucible/water_from_ice', { item: 'minecraft:ice' }, 'minecraft:water', 1000, 'fired')
-
-  // change how crucibles are crafted
-  event.remove({ output: 'tieredcrucibles:iron_crucible' })
-  event.shaped('tieredcrucibles:iron_crucible', ['I I', 'ICI', 'III'], {
-    I: 'minecraft:iron_ingot', C: 'tieredcrucibles:fired_crucible'
-  })
-})
-```
-
-## Heat sources: data map `tieredcrucibles:heat_sources`
-
-Heat comes from a NeoForge data map on blocks (the config overrides above take priority). Keys can be blocks or `#tags`. A block with a `lit` property
-(campfires, furnaces, ...) only gives heat while it's lit.
-
-The easiest way with KubeJS is to put a JSON file in `kubejs/data` (KubeJS loads it as a datapack):
-
-`kubejs/data/tieredcrucibles/data_maps/block/heat_sources.json`
-
-```json
-{
-  "values": {
-    "mekanism:heat_generator": { "heat": 4 },
-    "minecraft:blast_furnace": 3,
-    "#minecraft:fire": { "heat": 3 },
-    "minecraft:torch": { "heat": 2 }
-  },
-  "remove": ["minecraft:lantern", "minecraft:soul_lantern"]
-}
-```
-
-Files with the same name in different packs **merge**. Add `"replace": true` at the top level to clear the defaults
-first. Plain numbers (`"minecraft:blast_furnace": 3`) work too.
+- [Making your own crucible](docs/custom-crucibles.md): new tiers from a KubeJS startup script or a JSON file, with model, recipe and loot generated for you
+- [Editing existing crucibles](docs/editing-crucibles.md): capacity, speed, power, energy-only crucibles, disabling tiers, crafting recipes
+- [Melting recipes](docs/melting-recipes.md): datapacks and KubeJS
+- [Heat sources](docs/heat-sources.md): data map and config overrides
 
 ## JEI and Jade
 
@@ -157,7 +50,7 @@ Jade shows the tier, heat (red when there is none or it is too low), what is mel
 
 ## Building and testing
 
-The dev runs also load Allthemodium, Powah and their dependencies (GeckoLib, Cloth Config, GuideME) so the
+The dev runs also load KubeJS, Allthemodium, Powah and their dependencies (GeckoLib, Cloth Config, GuideME) so the
 powered Allthemodium tier can be tested with Powah generators and cables. They are never bundled in the jar.
 
 ```
@@ -165,5 +58,5 @@ powered Allthemodium tier can be tested with Powah generators and cables. They a
 ./gradlew runClient
 ./gradlew runGameTestServer  # automated tests: melting, heat, heat overrides, tiers, capacity, burning, dropped items, item/fluid capabilities
 ./gradlew runClient -PquickPlay="New World"   # jump straight into a world
-./gradlew runClient -PnoDevMods             # without the dev test mods (Allthemodium, Powah, ...)
+./gradlew runClient -PnoDevMods             # without the dev test mods (KubeJS, Allthemodium, Powah, ...)
 ```

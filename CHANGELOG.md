@@ -23,3 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - JEI categories for melting recipes and heat sources.
 - Jade tooltip with tier, heat, melting item and melt speed.
 - "Crucible heat" tooltip on heat source items (client config).
+- Per-tier `enabled` switch in `tieredcrucibles-common.toml`. The next tier's recipe falls back to the closest enabled tier below.
+- Custom crucible tiers from KubeJS (`TieredCruciblesEvents.registerTiers`) or `config/tieredcrucibles/custom_tiers.json`, with generated models, names, loot tables and recipes.
+- `tieredcrucibles:crucible_below` ingredient and `tieredcrucibles:tier_enabled` recipe condition.
+- Wiki in `docs/` for making and editing crucibles.
