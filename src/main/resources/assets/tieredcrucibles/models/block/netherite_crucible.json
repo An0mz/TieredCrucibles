@@ -1,0 +1,4 @@
+{
+  "parent": "tieredcrucibles:block/crucible_base",
+  "textures": { "side": "minecraft:block/netherite_block", "top": "minecraft:block/netherite_block", "bottom": "minecraft:block/netherite_block", "inside": "minecraft:block/blackstone" }
+}

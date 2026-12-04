@@ -1,0 +1,6 @@
+{
+  "type": "tieredcrucibles:melting",
+  "ingredient": { "item": "minecraft:blackstone" },
+  "result": { "id": "minecraft:lava", "amount": 500 },
+  "min_tier": "iron"
+}

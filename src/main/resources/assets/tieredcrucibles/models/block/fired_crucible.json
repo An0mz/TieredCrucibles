@@ -1,0 +1,4 @@
+{
+  "parent": "tieredcrucibles:block/crucible_base",
+  "textures": { "side": "minecraft:block/terracotta", "top": "minecraft:block/terracotta", "bottom": "minecraft:block/terracotta", "inside": "minecraft:block/orange_terracotta" }
+}

@@ -1,0 +1,6 @@
+{
+  "type": "tieredcrucibles:melting",
+  "ingredient": { "tag": "c:netherracks" },
+  "result": { "id": "minecraft:lava", "amount": 1000 },
+  "min_tier": "iron"
+}

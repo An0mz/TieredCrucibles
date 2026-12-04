@@ -1,0 +1,6 @@
+{
+  "type": "tieredcrucibles:melting",
+  "ingredient": { "item": "minecraft:stone" },
+  "result": { "id": "minecraft:lava", "amount": 250 },
+  "min_tier": "fired"
+}

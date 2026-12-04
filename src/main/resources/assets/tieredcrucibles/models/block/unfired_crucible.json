@@ -1,0 +1,4 @@
+{
+  "parent": "tieredcrucibles:block/crucible_base",
+  "textures": { "side": "minecraft:block/clay", "top": "minecraft:block/clay", "bottom": "minecraft:block/clay", "inside": "minecraft:block/clay" }
+}

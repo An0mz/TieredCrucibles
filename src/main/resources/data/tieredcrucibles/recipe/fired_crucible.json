@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smelting",
+  "category": "blocks",
+  "ingredient": { "item": "tieredcrucibles:unfired_crucible" },
+  "result": { "id": "tieredcrucibles:fired_crucible" },
+  "experience": 0.35,
+  "cookingtime": 200
+}
