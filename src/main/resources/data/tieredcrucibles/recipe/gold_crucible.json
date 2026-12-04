@@ -1,10 +1,11 @@
 {
+  "neoforge:conditions": [ { "type": "tieredcrucibles:tier_enabled", "tier": "gold" } ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": ["X X", "XCX", "XXX"],
   "key": {
     "X": { "tag": "c:ingots/gold" },
-    "C": { "item": "tieredcrucibles:iron_crucible" }
+    "C": { "type": "tieredcrucibles:crucible_below", "tier": "gold" }
   },
   "result": { "id": "tieredcrucibles:gold_crucible", "count": 1 }
 }

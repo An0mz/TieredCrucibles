@@ -17,6 +17,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
+import mezz.jei.api.runtime.IJeiRuntime;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
@@ -74,9 +75,18 @@ public class JeiCompat implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration reg) {
-        for (var item : ModRegistry.CRUCIBLE_ITEMS.values()) {
-            reg.addRecipeCatalyst(item.get(), MELTING, HEAT);
-        }
+        ModRegistry.CRUCIBLE_ITEMS.forEach((tier, item) -> {
+            if (tier.isEnabled()) reg.addRecipeCatalyst(item.get(), MELTING, HEAT);
+        });
+    }
+
+    @Override
+    public void onRuntimeAvailable(IJeiRuntime runtime) {
+        List<ItemStack> hidden = new ArrayList<>();
+        ModRegistry.CRUCIBLE_ITEMS.forEach((tier, item) -> {
+            if (!tier.isEnabled()) hidden.add(item.toStack());
+        });
+        if (!hidden.isEmpty()) runtime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, hidden);
     }
 
     private static final class MeltingCategory implements IRecipeCategory<RecipeHolder<MeltingRecipe>> {
@@ -103,7 +113,7 @@ public class JeiCompat implements IModPlugin {
                     .addRichTooltipCallback((view, tooltip) -> tooltip.add(Component.literal(r.result().getAmount() + " mB").withStyle(ChatFormatting.GRAY)));
             var catalysts = builder.addInvisibleIngredients(RecipeIngredientRole.CATALYST);
             ModRegistry.CRUCIBLE_ITEMS.forEach((tier, item) -> {
-                if (tier.atLeast(r.minTier())) catalysts.addItemStack(item.toStack());
+                if (tier.isEnabled() && tier.atLeast(r.minTier())) catalysts.addItemStack(item.toStack());
             });
         }
 

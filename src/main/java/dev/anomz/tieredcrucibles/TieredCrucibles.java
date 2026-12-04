@@ -16,11 +16,14 @@ public final class TieredCrucibles {
     public static final String MOD_ID = "tieredcrucibles";
 
     public TieredCrucibles(IEventBus modBus, ModContainer container) {
+        CustomTiers.load();
         ModRegistry.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, CrucibleConfig.SPEC);
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
+        container.registerConfig(ModConfig.Type.COMMON, CommonConfig.SPEC);
         modBus.addListener(TieredCrucibles::registerDataMaps);
         modBus.addListener(TieredCrucibles::registerCapabilities);
+        modBus.addListener(CustomTiers::addPacks);
         modBus.addListener(net.neoforged.fml.event.config.ModConfigEvent.Loading.class, HeatSources::onConfig);
         modBus.addListener(net.neoforged.fml.event.config.ModConfigEvent.Reloading.class, HeatSources::onConfig);
     }

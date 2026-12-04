@@ -1,10 +1,11 @@
 {
+  "neoforge:conditions": [ { "type": "tieredcrucibles:tier_enabled", "tier": "diamond" } ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": ["X X", "XCX", "XXX"],
   "key": {
     "X": { "tag": "c:gems/diamond" },
-    "C": { "item": "tieredcrucibles:gold_crucible" }
+    "C": { "type": "tieredcrucibles:crucible_below", "tier": "diamond" }
   },
   "result": { "id": "tieredcrucibles:diamond_crucible", "count": 1 }
 }

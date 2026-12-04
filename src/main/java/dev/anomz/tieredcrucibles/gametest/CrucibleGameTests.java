@@ -209,4 +209,63 @@ public final class CrucibleGameTests {
             });
         });
     }
+
+    @GameTest(template = "empty")
+    public static void disabledTierIsSkipped(GameTestHelper h) {
+        var goldEnabled = dev.anomz.tieredcrucibles.CommonConfig.ENABLED.get(CrucibleTier.GOLD);
+        boolean original = goldEnabled.get();
+        goldEnabled.set(true);
+        var below = new dev.anomz.tieredcrucibles.recipe.CrucibleBelowIngredient(CrucibleTier.DIAMOND);
+        var condition = new dev.anomz.tieredcrucibles.recipe.TierEnabledCondition(CrucibleTier.GOLD);
+        try {
+            h.assertTrue(below.item() == ModRegistry.CRUCIBLE_ITEMS.get(CrucibleTier.GOLD).get(), "diamond should need gold");
+            h.assertTrue(condition.test(null), "gold condition should pass when enabled");
+            goldEnabled.set(false);
+            h.assertTrue(below.item() == ModRegistry.CRUCIBLE_ITEMS.get(CrucibleTier.IRON).get(), "diamond should fall back to iron");
+            h.assertTrue(!condition.test(null), "gold recipe condition still passes");
+            h.assertTrue(new dev.anomz.tieredcrucibles.recipe.CrucibleBelowIngredient(CrucibleTier.FIRED).item() == ModRegistry.UNFIRED_CRUCIBLE_ITEM.get(), "lowest tier should fall back to unfired");
+        } finally {
+            goldEnabled.set(original);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void loadedRecipesFollowConfig(GameTestHelper h) {
+        var recipes = h.getLevel().getRecipeManager();
+        boolean goldRecipe = recipes.byKey(TieredCrucibles.id("gold_crucible")).isPresent();
+        h.assertTrue(goldRecipe == CrucibleTier.GOLD.isEnabled(), "gold recipe loaded=" + goldRecipe + " but enabled=" + CrucibleTier.GOLD.isEnabled());
+        var diamond = recipes.byKey(TieredCrucibles.id("diamond_crucible")).orElseThrow().value();
+        var expected = new ItemStack(CrucibleTier.GOLD.isEnabled() ? ModRegistry.CRUCIBLE_ITEMS.get(CrucibleTier.GOLD).get() : ModRegistry.CRUCIBLE_ITEMS.get(CrucibleTier.IRON).get());
+        h.assertTrue(diamond.getIngredients().stream().anyMatch(i -> i.test(expected)), "diamond recipe does not take " + expected);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void customTiersWork(GameTestHelper h) {
+        var recipes = h.getLevel().getRecipeManager();
+        for (CrucibleTier tier : CrucibleTier.all()) {
+            if (!tier.custom || !tier.isAvailable()) continue;
+            h.assertTrue(ModRegistry.CRUCIBLES.containsKey(tier), tier + " block not registered");
+            h.setBlock(CRUCIBLE, ModRegistry.CRUCIBLES.get(tier).get());
+            CrucibleBlockEntity be = h.getBlockEntity(CRUCIBLE);
+            h.assertTrue(be.tier() == tier && be.insert(new ItemStack(Items.COBBLESTONE), 1, false) == 1, tier + " crucible does not accept cobblestone");
+            var lootKey = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, TieredCrucibles.id("blocks/" + tier + "_crucible"));
+            h.assertTrue(h.getLevel().getServer().reloadableRegistries().get().registryOrThrow(net.minecraft.core.registries.Registries.LOOT_TABLE).containsKey(lootKey), tier + " has no loot table");
+            int next = tier.order() + 1;
+            if (next < CrucibleTier.all().size()) {
+                CrucibleTier above = CrucibleTier.all().get(next);
+                var aboveRecipe = recipes.byKey(TieredCrucibles.id(above + "_crucible"));
+                if (aboveRecipe.isPresent()) {
+                    var stack = new ItemStack(ModRegistry.CRUCIBLE_ITEMS.get(tier).get());
+                    var recipe = aboveRecipe.get().value();
+                    boolean uses = recipe instanceof net.minecraft.world.item.crafting.SmithingRecipe smithing
+                            ? smithing.isBaseIngredient(stack)
+                            : recipe.getIngredients().stream().anyMatch(i -> i.test(stack));
+                    h.assertTrue(uses, above + " recipe does not use the " + tier + " crucible");
+                }
+            }
+        }
+        h.succeed();
+    }
 }

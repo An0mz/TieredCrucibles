@@ -32,7 +32,7 @@ public record MeltingRecipe(Ingredient ingredient, FluidStack result, CrucibleTi
     public static final StreamCodec<RegistryFriendlyByteBuf, MeltingRecipe> STREAM_CODEC = StreamCodec.composite(
             Ingredient.CONTENTS_STREAM_CODEC, MeltingRecipe::ingredient,
             FluidStack.STREAM_CODEC, MeltingRecipe::result,
-            ByteBufCodecs.idMapper(i -> CrucibleTier.values()[i], CrucibleTier::ordinal), MeltingRecipe::minTier,
+            CrucibleTier.STREAM_CODEC, MeltingRecipe::minTier,
             ByteBufCodecs.VAR_INT, MeltingRecipe::minHeat,
             MeltingRecipe::new);
 

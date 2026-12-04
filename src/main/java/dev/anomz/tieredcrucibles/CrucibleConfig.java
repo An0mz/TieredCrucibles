@@ -1,6 +1,6 @@
 package dev.anomz.tieredcrucibles;
 
-import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -13,7 +13,7 @@ public final class CrucibleConfig {
     public static final ModConfigSpec.BooleanValue HOT_FLUID_BURNS;
     public static final ModConfigSpec.IntValue BURN_TEMPERATURE;
     public static final ModConfigSpec.BooleanValue ACCEPT_DROPPED_ITEMS;
-    public static final Map<CrucibleTier, TierValues> TIERS = new EnumMap<>(CrucibleTier.class);
+    public static final Map<CrucibleTier, TierValues> TIERS = new LinkedHashMap<>();
 
     public record TierValues(
             ModConfigSpec.IntValue capacity,
@@ -53,7 +53,7 @@ public final class CrucibleConfig {
                 .defineInRange("multiplier", 1.0, 0.0, 1000.0);
         b.pop();
 
-        for (CrucibleTier tier : CrucibleTier.values()) {
+        for (CrucibleTier tier : CrucibleTier.all()) {
             b.push(tier.getSerializedName());
             TIERS.put(tier, new TierValues(
                     b.comment("Capacity in mB. Fluid and solids waiting to melt share this space.")

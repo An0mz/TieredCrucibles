@@ -1,7 +1,8 @@
 {
+  "neoforge:conditions": [ { "type": "tieredcrucibles:tier_enabled", "tier": "netherite" } ],
   "type": "minecraft:smithing_transform",
   "template": { "item": "minecraft:netherite_upgrade_smithing_template" },
-  "base": { "item": "tieredcrucibles:diamond_crucible" },
+  "base": { "type": "tieredcrucibles:crucible_below", "tier": "netherite" },
   "addition": { "tag": "c:ingots/netherite" },
   "result": { "id": "tieredcrucibles:netherite_crucible", "count": 1 }
 }

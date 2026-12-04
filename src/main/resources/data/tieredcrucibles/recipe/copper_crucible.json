@@ -1,10 +1,11 @@
 {
+  "neoforge:conditions": [ { "type": "tieredcrucibles:tier_enabled", "tier": "copper" } ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": ["X X", "XCX", "XXX"],
   "key": {
     "X": { "tag": "c:ingots/copper" },
-    "C": { "item": "tieredcrucibles:fired_crucible" }
+    "C": { "type": "tieredcrucibles:crucible_below", "tier": "copper" }
   },
   "result": { "id": "tieredcrucibles:copper_crucible", "count": 1 }
 }

@@ -1,11 +1,11 @@
 {
-  "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "allthemodium" } ],
+  "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "allthemodium" }, { "type": "tieredcrucibles:tier_enabled", "tier": "allthemodium" } ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": ["X X", "XCX", "XXX"],
   "key": {
     "X": { "tag": "c:ingots/allthemodium" },
-    "C": { "item": "tieredcrucibles:netherite_crucible" }
+    "C": { "type": "tieredcrucibles:crucible_below", "tier": "allthemodium" }
   },
   "result": { "id": "tieredcrucibles:allthemodium_crucible", "count": 1 }
 }
