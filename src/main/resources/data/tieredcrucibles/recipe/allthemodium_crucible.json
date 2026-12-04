@@ -1,0 +1,11 @@
+{
+  "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "allthemodium" } ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["X X", "XCX", "XXX"],
+  "key": {
+    "X": { "tag": "c:ingots/allthemodium" },
+    "C": { "item": "tieredcrucibles:netherite_crucible" }
+  },
+  "result": { "id": "tieredcrucibles:allthemodium_crucible", "count": 1 }
+}
