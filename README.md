@@ -36,7 +36,7 @@ and takes damage, like a lava cauldron.
 
 Everything can be changed without code. See the [wiki](docs/README.md):
 
-- [Making your own crucible](docs/custom-crucibles.md): new tiers from a KubeJS startup script or a JSON file, with model, recipe and loot generated for you
+- [Making your own crucible](docs/custom-crucibles.md): new tiers from one small JSON file each (just an id, a color and a recipe), a KubeJS startup script or a single JSON list, with model, recipe and loot generated for you
 - [Editing existing crucibles](docs/editing-crucibles.md): capacity, speed, power, energy-only crucibles, disabling tiers, crafting recipes
 - [Melting recipes](docs/melting-recipes.md): datapacks and KubeJS
 - [Heat sources](docs/heat-sources.md): data map and config overrides

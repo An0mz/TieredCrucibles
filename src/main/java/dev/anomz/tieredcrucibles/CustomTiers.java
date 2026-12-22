@@ -7,6 +7,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.anomz.tieredcrucibles.compat.kubejs.KubeJSCompat;
@@ -40,6 +41,11 @@ public final class CustomTiers {
             "netherite", SoundType.NETHERITE_BLOCK, "wood", SoundType.WOOD, "glass", SoundType.GLASS,
             "deepslate", SoundType.DEEPSLATE, "amethyst", SoundType.AMETHYST);
     private static final List<String> TOOLS = List.of("none", "stone", "iron", "diamond");
+    private static final String TINT_TEXTURE = "minecraft:block/iron_block";
+    private static final Codec<Integer> COLOR = Codec.STRING.comapFlatMap(
+            s -> s.matches("#?[0-9a-fA-F]{6}") ? DataResult.success(Integer.parseInt(s.replace("#", ""), 16))
+                    : DataResult.error(() -> "color '" + s + "' must be a hex color like \"#8B1A1A\""),
+            c -> String.format("#%06X", c));
 
     private record Textures(String side, Optional<String> top, Optional<String> bottom, Optional<String> inside) {
         static final Codec<Textures> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -51,18 +57,19 @@ public final class CustomTiers {
     }
 
     private record Definition(String id, Optional<String> name, Optional<String> after, int capacity, double speed,
-                              int energyPerTick, Textures textures, Optional<String> recipe, float strength,
+                              int energyPerTick, Optional<Textures> textures, Optional<Integer> color, Optional<String> recipe, float strength,
                               float resistance, String sound, String tool, boolean fireResistant,
                               Optional<String> requiredMod) {
         static final Codec<Definition> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.STRING.validate(s -> s.matches("[a-z0-9_]+") ? com.mojang.serialization.DataResult.success(s)
-                        : com.mojang.serialization.DataResult.error(() -> "id '" + s + "' may only use a-z, 0-9 and _")).fieldOf("id").forGetter(Definition::id),
+                Codec.STRING.validate(s -> s.matches("[a-z0-9_]+") ? DataResult.success(s)
+                        : DataResult.error(() -> "id '" + s + "' may only use a-z, 0-9 and _")).fieldOf("id").forGetter(Definition::id),
                 Codec.STRING.optionalFieldOf("name").forGetter(Definition::name),
                 Codec.STRING.optionalFieldOf("after").forGetter(Definition::after),
                 Codec.intRange(1000, 1_000_000).optionalFieldOf("capacity", 8000).forGetter(Definition::capacity),
                 Codec.doubleRange(0, 1000).optionalFieldOf("speed", 2.0).forGetter(Definition::speed),
                 Codec.intRange(0, 1_000_000).optionalFieldOf("energy_per_tick", 0).forGetter(Definition::energyPerTick),
-                Textures.CODEC.fieldOf("textures").forGetter(Definition::textures),
+                Textures.CODEC.optionalFieldOf("textures").forGetter(Definition::textures),
+                COLOR.optionalFieldOf("color").forGetter(Definition::color),
                 Codec.STRING.optionalFieldOf("recipe").forGetter(Definition::recipe),
                 Codec.floatRange(0, 10_000).optionalFieldOf("strength", 5f).forGetter(Definition::strength),
                 Codec.floatRange(0, 10_000).optionalFieldOf("resistance", 6f).forGetter(Definition::resistance),
@@ -91,6 +98,7 @@ public final class CustomTiers {
                 throw new IllegalStateException(source + ": expected an object with a \"tiers\" list");
             }
             for (JsonElement tier : tiers) add(source, tier);
+            loadFolder();
             if (ModList.get().isLoaded("kubejs")) KubeJSCompat.postTierEvent();
             generatePacks();
         } catch (IOException e) {
@@ -98,11 +106,38 @@ public final class CustomTiers {
         }
     }
 
+    private static void loadFolder() throws IOException {
+        Path folder = dir().resolve("crucibles");
+        Files.createDirectories(folder);
+        List<Map.Entry<String, Definition>> pending = new ArrayList<>();
+        try (Stream<Path> files = Files.list(folder)) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".json")).sorted().toList()) {
+                String name = file.getFileName().toString();
+                String source = "config/tieredcrucibles/crucibles/" + name;
+                if (!(JsonParser.parseString(Files.readString(file)) instanceof JsonObject json)) {
+                    throw new IllegalStateException(source + ": expected a JSON object");
+                }
+                if (!json.has("id")) json.addProperty("id", name.substring(0, name.length() - 5));
+                pending.add(Map.entry(source, parse(source, json)));
+            }
+        }
+        while (!pending.isEmpty()) {
+            int before = pending.size();
+            pending.removeIf(e -> {
+                if (e.getValue().after().map(a -> CrucibleTier.byName(a) == null).orElse(false)) return false;
+                register(e.getKey(), e.getValue());
+                return true;
+            });
+            if (pending.size() == before) register(pending.get(0).getKey(), pending.get(0).getValue());
+        }
+    }
+
     public static void add(String source, JsonElement json) {
-        Definition def = Definition.CODEC.parse(JsonOps.INSTANCE, json)
-                .getOrThrow(msg -> new IllegalStateException(source + ": " + msg));
-        register(source, def);
-        LOADED.add(def);
+        register(source, parse(source, json));
+    }
+
+    private static Definition parse(String source, JsonElement json) {
+        return Definition.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow(msg -> new IllegalStateException(source + ": " + msg));
     }
 
     private static void register(String source, Definition def) {
@@ -114,8 +149,10 @@ public final class CustomTiers {
         SoundType sound = SOUNDS.get(def.sound());
         if (sound == null) fail(source, def, "unknown sound '" + def.sound() + "', use one of " + SOUNDS.keySet());
         if (!TOOLS.contains(def.tool())) fail(source, def, "unknown tool '" + def.tool() + "', use one of " + TOOLS);
+        if (def.textures().isEmpty() && def.color().isEmpty()) fail(source, def, "needs 'textures', 'color' or both");
         CrucibleTier.add(new CrucibleTier(def.id(), def.capacity(), def.speed(), def.energyPerTick(), def.requiredMod().orElse(null),
-                def.strength(), def.resistance(), sound, MapColor.STONE, def.fireResistant(), true), after);
+                def.strength(), def.resistance(), sound, MapColor.STONE, def.fireResistant(), true, def.color().orElse(-1)), after);
+        LOADED.add(def);
     }
 
     private static void fail(String source, Definition def, String message) {
@@ -146,7 +183,7 @@ public final class CustomTiers {
 
             Path a = assets.resolve("assets/tieredcrucibles");
             write(a.resolve("blockstates/" + block + ".json"), obj("variants", obj("", obj("model", "tieredcrucibles:block/" + block))));
-            Textures t = def.textures();
+            Textures t = def.textures().orElse(new Textures(TINT_TEXTURE, Optional.empty(), Optional.empty(), Optional.empty()));
             JsonObject textures = new JsonObject();
             textures.addProperty("side", t.side());
             textures.addProperty("top", t.top().orElse(t.side()));

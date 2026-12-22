@@ -1,9 +1,10 @@
 # Making your own crucible
 
-There are two ways to add a crucible tier. Both take the same fields and give the same result:
+There are three ways to add a crucible tier. All take the same fields and give the same result:
 
+- **One file per crucible** in `config/tieredcrucibles/crucibles/` (the simplest, like Iron Jetpacks)
 - **KubeJS** startup script (`kubejs/startup_scripts/`)
-- **JSON file** `config/tieredcrucibles/custom_tiers.json`, for packs without KubeJS
+- **JSON file** `config/tieredcrucibles/custom_tiers.json`, with every tier in one list
 
 For each tier, the mod registers the block and item and builds everything else on its own: model, item model, name,
 loot table, crafting recipe, pickaxe and tool-level tags. These generated files go to
@@ -12,6 +13,32 @@ every launch.
 
 > **Restart required.** Blocks can only be registered at startup, so `/reload` and `/kubejs reload` don't add tiers.
 > The script or file must be the **same on the server and every client**.
+
+## One file per crucible
+
+Drop a `.json` file in `config/tieredcrucibles/crucibles/`. The file name is the id, so `nether_essence.json` adds
+`tieredcrucibles:nether_essence_crucible`. Give it a `color` and you don't need any textures: the crucible is
+tinted that color.
+
+`config/tieredcrucibles/crucibles/nether_essence.json`:
+
+```json
+{
+  "after": "gold",
+  "color": "#8B1A1A",
+  "capacity": 14000,
+  "speed": 3.5,
+  "recipe": "mysticalagriculture:nether_essence",
+  "required_mod": "mysticalagriculture"
+}
+```
+
+That's a dark red Nether Essence Crucible between Gold and Diamond, made from 7 nether essence around a Gold
+Crucible. The Diamond crucible's recipe now takes it instead of the Gold one. It only exists when Mystical Agriculture is
+installed.
+
+To add another crucible, copy the file and rename it. A file can name another file's tier in `after`, whatever order
+the files are in.
 
 ## KubeJS
 
@@ -39,8 +66,8 @@ TieredCruciblesEvents.registerTiers(event => {
 })
 ```
 
-Call `event.create` once per tier. Tiers from the JSON file are added first, so a script can place a tier `after` one
-from the file.
+Call `event.create` once per tier. Tiers from `custom_tiers.json` and the `crucibles/` folder are added first, so a
+script can place a tier `after` one of them.
 
 ## JSON file
 
@@ -79,13 +106,14 @@ Diamond one, so the chain stays unbroken.
 
 | Field | Required | Default | Meaning |
 |---|---|---|---|
-| `id` | yes | | Lowercase `a-z`, `0-9`, `_`. The block becomes `tieredcrucibles:<id>_crucible`. Also the tier name used in `min_tier`, configs and `tier_enabled`. |
+| `id` | yes (no in `crucibles/`, where it comes from the file name) | | Lowercase `a-z`, `0-9`, `_`. The block becomes `tieredcrucibles:<id>_crucible`. Also the tier name used in `min_tier`, configs and `tier_enabled`. |
 | `name` | no | from `id` | Display name (`"Obsidian Crucible"`). Jade and JEI show it without " Crucible". |
-| `after` | no | last | The tier this one comes after (`"diamond"`, or another custom id defined **above** it in the file). Without it the tier is the strongest. |
+| `after` | no | last | The tier this one comes after (`"diamond"`, or another custom id). In `custom_tiers.json` and KubeJS, that custom tier must be defined **above** it. Without it the tier is the strongest. |
 | `capacity` | no | `8000` | mB of fluid + unmelted solids (1,000 to 1,000,000). |
 | `speed` | no | `2.0` | Melt speed multiplier. |
 | `energy_per_tick` | no | `0` | FE used each tick while melting. `0` means no power needed. |
-| `textures.side` | yes | | Texture for the outer sides, e.g. `minecraft:block/obsidian`. |
+| `color` | no | | Hex color like `"#8B1A1A"`. Tints the crucible. Without `textures` it tints a plain metal texture. |
+| `textures.side` | if no `color` | | Texture for the outer sides, e.g. `minecraft:block/obsidian`. |
 | `textures.top` / `bottom` / `inside` | no | `side` | Rim, underside and inner walls. |
 | `recipe` | no | none | Item (`minecraft:obsidian`) or tag (`#c:obsidians`) placed around the tier below, cauldron shape. Leave it out to make your own recipe with KubeJS or a datapack. |
 | `strength` | no | `5` | Mining time (iron block is 5, obsidian 50). |
@@ -149,6 +177,7 @@ A mistake stops the game at startup with a message that names where the tier cam
 For KubeJS it also shows in `logs/kubejs/startup.log`. For example:
 
 ```
+config/tieredcrucibles/crucibles/nether_essence.json: color 'red' must be a hex color like "#8B1A1A"
 config/tieredcrucibles/custom_tiers.json, tier 'tin': 'after' names unknown tier 'coper'
 KubeJS TieredCruciblesEvents.registerTiers, tier 'obsidian': 'after' names unknown tier 'dimond'
 ```

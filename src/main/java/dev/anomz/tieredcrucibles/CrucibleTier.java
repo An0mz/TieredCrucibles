@@ -20,13 +20,13 @@ public final class CrucibleTier {
     private static final List<CrucibleTier> ALL = new ArrayList<>();
     private static final Map<String, CrucibleTier> BY_NAME = new HashMap<>();
 
-    public static final CrucibleTier FIRED = add(new CrucibleTier("fired", 4000, 1.0, 0, null, 1.5f, 6f, SoundType.STONE, MapColor.TERRACOTTA_ORANGE, false, false), null);
-    public static final CrucibleTier COPPER = add(new CrucibleTier("copper", 6000, 1.5, 0, null, 3f, 6f, SoundType.COPPER, MapColor.COLOR_ORANGE, false, false), null);
-    public static final CrucibleTier IRON = add(new CrucibleTier("iron", 8000, 2.0, 0, null, 5f, 6f, SoundType.METAL, MapColor.METAL, false, false), null);
-    public static final CrucibleTier GOLD = add(new CrucibleTier("gold", 12000, 3.0, 0, null, 3f, 6f, SoundType.METAL, MapColor.GOLD, false, false), null);
-    public static final CrucibleTier DIAMOND = add(new CrucibleTier("diamond", 16000, 4.0, 0, null, 5f, 6f, SoundType.METAL, MapColor.DIAMOND, false, false), null);
-    public static final CrucibleTier NETHERITE = add(new CrucibleTier("netherite", 32000, 6.0, 0, null, 30f, 1200f, SoundType.NETHERITE_BLOCK, MapColor.COLOR_BLACK, true, false), null);
-    public static final CrucibleTier ALLTHEMODIUM = add(new CrucibleTier("allthemodium", 64000, 10.0, 250, "allthemodium", 50f, 3600f, SoundType.NETHERITE_BLOCK, MapColor.COLOR_YELLOW, true, false), null);
+    public static final CrucibleTier FIRED = add(new CrucibleTier("fired", 4000, 1.0, 0, null, 1.5f, 6f, SoundType.STONE, MapColor.TERRACOTTA_ORANGE, false, false, -1), null);
+    public static final CrucibleTier COPPER = add(new CrucibleTier("copper", 6000, 1.5, 0, null, 3f, 6f, SoundType.COPPER, MapColor.COLOR_ORANGE, false, false, -1), null);
+    public static final CrucibleTier IRON = add(new CrucibleTier("iron", 8000, 2.0, 0, null, 5f, 6f, SoundType.METAL, MapColor.METAL, false, false, -1), null);
+    public static final CrucibleTier GOLD = add(new CrucibleTier("gold", 12000, 3.0, 0, null, 3f, 6f, SoundType.METAL, MapColor.GOLD, false, false, -1), null);
+    public static final CrucibleTier DIAMOND = add(new CrucibleTier("diamond", 16000, 4.0, 0, null, 5f, 6f, SoundType.METAL, MapColor.DIAMOND, false, false, -1), null);
+    public static final CrucibleTier NETHERITE = add(new CrucibleTier("netherite", 32000, 6.0, 0, null, 30f, 1200f, SoundType.NETHERITE_BLOCK, MapColor.COLOR_BLACK, true, false, -1), null);
+    public static final CrucibleTier ALLTHEMODIUM = add(new CrucibleTier("allthemodium", 64000, 10.0, 250, "allthemodium", 50f, 3600f, SoundType.NETHERITE_BLOCK, MapColor.COLOR_YELLOW, true, false, -1), null);
 
     public static final Codec<CrucibleTier> CODEC = Codec.STRING.comapFlatMap(
             name -> {
@@ -48,10 +48,11 @@ public final class CrucibleTier {
     public final MapColor mapColor;
     public final boolean fireResistant;
     public final boolean custom;
+    public final int color;
     private int order;
 
     CrucibleTier(String name, int capacity, double speed, int energyPerTick, @Nullable String requiredMod,
-                 float strength, float resistance, SoundType sound, MapColor mapColor, boolean fireResistant, boolean custom) {
+                 float strength, float resistance, SoundType sound, MapColor mapColor, boolean fireResistant, boolean custom, int color) {
         this.name = name;
         this.defaultCapacity = capacity;
         this.defaultSpeed = speed;
@@ -63,6 +64,7 @@ public final class CrucibleTier {
         this.mapColor = mapColor;
         this.fireResistant = fireResistant;
         this.custom = custom;
+        this.color = color;
     }
 
     static CrucibleTier add(CrucibleTier tier, @Nullable CrucibleTier after) {
